@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>🤖 IoT Robot Control</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+  body {
+    margin: 0;
+    font-family: Arial;
+    color: white;
+    text-align: center;
+
+    /* 🔥 ROBOT BACKGROUND */
+    background: url('https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0') no-repeat center center/cover;
+  }
+
+  /* 🔥 DARK OVERLAY (IMPORTANT) */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(2, 6, 23, 0.8);
+    z-index: -1;
+  }
+
+  h1 {
+    margin-top: 20px;
+  }
+
+  .container {
+    margin-top: 40px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+    margin: 30px auto;
+  }
+
+  button {
+    height: 80px;
+    width: 80px;
+    border-radius: 50%;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  button:active {
+    transform: scale(0.9);
+  }
+
+  .forward { background: #22c55e; }
+  .backward { background: #ef4444; }
+  .left { background: #3b82f6; }
+  .right { background: #3b82f6; }
+  .stop { background: #facc15; }
+
+  .extra {
+    margin-top: 30px;
+  }
+
+  .extra button {
+    border-radius: 10px;
+    width: auto;
+    height: auto;
+    padding: 10px 20px;
+    margin: 5px;
+    background: #1e293b;
+    color: white;
+  }
+
+  .status {
+    margin-top: 20px;
+    font-size: 16px;
+    color: #cbd5f5;
+  }
+
+  @media (max-width: 600px) {
+    .grid {
+      grid-template-columns: repeat(3, 80px);
+    }
+
+    button {
+      width: 70px;
+      height: 70px;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<h1>🤖 Robot Control Panel</h1>
+
+<div class="container">
+
+  <!-- JOYSTICK -->
+  <div class="grid">
+    <div></div>
+    <button class="forward" onclick="move('forward')">⬆️</button>
+    <div></div>
+
+    <button class="left" onclick="move('left')">⬅️</button>
+    <button class="stop" onclick="move('stop')">⏹</button>
+    <button class="right" onclick="move('right')">➡️</button>
+
+    <div></div>
+    <button class="backward" onclick="move('backward')">⬇️</button>
+    <div></div>
+  </div>
+
+  <!-- EXTRA ACTIONS -->
+  <div class="extra">
+    <button onclick="move('circle')">🔄 Circle</button>
+    <button onclick="move('dance')">💃 Dance</button>
+  </div>
+
+  <!-- STATUS -->
+  <div class="status">
+    Status: <span id="status">STOP</span>
+  </div>
+
+</div>
+
+<script>
+  const firebaseURL = "https://smarthome-67048-default-rtdb.firebaseio.com";
+
+  function move(direction) {
+    document.getElementById("status").innerText = direction;
+
+    fetch(firebaseURL + "/robot.json", {
+      method: "PUT",
+      body: JSON.stringify(direction)
+    });
+  }
+
+  // LIVE STATUS UPDATE
+  setInterval(() => {
+    fetch(firebaseURL + "/robot.json")
+      .then(res => res.json())
+      .then(data => {
+        if(data){
+          document.getElementById("status").innerText = data;
+        }
+      });
+  }, 1000);
+</script>
+
+</body>
+</html>
